@@ -22,7 +22,7 @@ export default function Sidebar({
           <div className="sidebar-logo">
             <Sparkles size={17} />
           </div>
-          <span>Feedback</span>
+          <span>FeedBack</span>
           <button
             aria-label="Close navigation"
             className="icon-button sidebar-close"

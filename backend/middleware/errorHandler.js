@@ -14,8 +14,16 @@ export function errorHandler(error, req, res, next) {
     });
   }
   console.error("Request failed:", error.message);
-  return res.status(502).json({
-    error: "The AI service is temporarily unavailable. Please try again shortly.",
+  const isAiRequest = req.originalUrl.startsWith("/api/ai/");
+  const status = isAiRequest
+    ? 502
+    : Number.isInteger(error.status) && error.status >= 400 && error.status < 500
+      ? error.status
+      : 500;
+  return res.status(status).json({
+    error: status === 502
+      ? "The AI service is temporarily unavailable. Please try again shortly."
+      : "The server could not complete your request. Please try again shortly.",
   });
 }
 

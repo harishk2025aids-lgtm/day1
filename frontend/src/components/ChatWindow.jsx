@@ -11,7 +11,15 @@ const suggestions = [
 ];
 
 export default function ChatWindow() {
-  const { messages, isLoading, error, sendMessage, setError } = useChat();
+  const {
+    messages,
+    isLoading,
+    isHistoryLoaded,
+    error,
+    sendMessage,
+    setError,
+    cancelMessage,
+  } = useChat();
   const bottomRef = useRef(null);
   const isEmpty = messages.length === 0;
 
@@ -40,6 +48,7 @@ export default function ChatWindow() {
                 <button
                   className="suggestion-card"
                   key={suggestion.eyebrow}
+                  disabled={!isHistoryLoaded}
                   onClick={() => sendMessage(suggestion.prompt)}
                   type="button"
                 >
@@ -54,7 +63,10 @@ export default function ChatWindow() {
         ) : (
           <div className="message-list">
             {messages.map((message) => (
-              <ChatMessage key={message.id} message={message} />
+              <ChatMessage
+                key={message.id}
+                message={message}
+              />
             ))}
             {isLoading && <TypingIndicator />}
             {error && (
@@ -69,8 +81,12 @@ export default function ChatWindow() {
       </div>
       <div className="composer-wrap">
         {isEmpty && error && <div className="error-banner composer-error" role="alert">{error}</div>}
-        <ChatInput disabled={isLoading} onSend={sendMessage} />
-        <p className="disclaimer">Feedback can make mistakes. Consider checking important information.</p>
+        <ChatInput
+          disabled={isLoading || !isHistoryLoaded}
+          onSend={sendMessage}
+          onStop={cancelMessage}
+        />
+        <p className="disclaimer">FeedBack can make mistakes, so double-check important information.</p>
       </div>
     </main>
   );

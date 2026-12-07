@@ -3,9 +3,11 @@ import ChatWindow from "../components/ChatWindow.jsx";
 import Header from "../components/Header.jsx";
 import Sidebar from "../components/Sidebar.jsx";
 import { useChat } from "../hooks/useChat.js";
+import { useAuth } from "../context/AuthContext.jsx";
 
-export default function Home() {
+export default function Home({ user }) {
   const { chats, activeChatId, clearChat, selectChat } = useChat();
+  const { logout } = useAuth();
   const [isLight, setIsLight] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
@@ -45,6 +47,8 @@ export default function Home() {
           isLight={isLight}
           onMenu={() => setSidebarOpen(true)}
           onNewChat={newChat}
+          onLogout={logout}
+          userEmail={user.email}
           onThemeToggle={() => setIsLight((current) => !current)}
         />
         <ChatWindow />

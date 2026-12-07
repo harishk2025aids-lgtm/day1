@@ -1,8 +1,9 @@
-import { Bot, Check, Copy, UserRound } from "lucide-react";
+import { Check, Copy, RotateCcw, ThumbsDown, ThumbsUp } from "lucide-react";
 import { useState } from "react";
 
-export default function ChatMessage({ message }) {
+export default function ChatMessage({ message, onRegenerate }) {
   const [copied, setCopied] = useState(false);
+  const [feedback, setFeedback] = useState("");
   const isAssistant = message.role === "assistant";
 
   async function copyMessage() {
@@ -17,24 +18,26 @@ export default function ChatMessage({ message }) {
 
   return (
     <article className={`message-row ${isAssistant ? "assistant-row" : "user-row"}`}>
-      {isAssistant ? (
-        <div className="message-avatar assistant-avatar"><Bot size={17} /></div>
-      ) : (
-        <div className="message-avatar user-avatar"><UserRound size={16} /></div>
-      )}
       <div className="message-body">
-        <div className="message-author">{isAssistant ? "Feedback" : "You"}</div>
+        {isAssistant && <div className="gemini-mark" aria-label="FeedBack">✦</div>}
         <div className="message-content">{message.content}</div>
         {isAssistant && (
-          <button
-            aria-label={copied ? "Copied" : "Copy response"}
-            className="copy-button"
-            onClick={copyMessage}
-            type="button"
-          >
-            {copied ? <Check size={14} /> : <Copy size={14} />}
-            <span>{copied ? "Copied" : "Copy"}</span>
-          </button>
+          <div className="message-actions">
+            <button aria-label={copied ? "Copied" : "Copy response"} className="action-button" onClick={copyMessage} type="button">
+              {copied ? <Check size={15} /> : <Copy size={15} />}
+            </button>
+            <button aria-label="Good response" className={`action-button ${feedback === "up" ? "active" : ""}`} onClick={() => setFeedback(feedback === "up" ? "" : "up")} type="button">
+              <ThumbsUp size={15} />
+            </button>
+            <button aria-label="Poor response" className={`action-button ${feedback === "down" ? "active" : ""}`} onClick={() => setFeedback(feedback === "down" ? "" : "down")} type="button">
+              <ThumbsDown size={15} />
+            </button>
+            {onRegenerate && (
+              <button aria-label="Regenerate response" className="action-button" onClick={onRegenerate} type="button">
+                <RotateCcw size={15} />
+              </button>
+            )}
+          </div>
         )}
       </div>
     </article>

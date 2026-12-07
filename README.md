@@ -5,6 +5,7 @@ A responsive, dark-first AI chat application built with React, Tailwind CSS, Exp
 ## Requirements
 
 - Node.js 18 or later
+- A MongoDB instance
 - A Google Gemini API key
 
 ## Run locally
@@ -15,9 +16,9 @@ A responsive, dark-first AI chat application built with React, Tailwind CSS, Exp
    npm install
    ```
 
-2. Create `backend/.env` from `backend/.env.example` and set `GEMINI_API_KEY` to your own key. The key must never be placed in a frontend environment variable or committed to source control.
+2. Create `backend/.env` from `backend/.env.example` and configure `MONGODB_URI`, a long random `JWT_SECRET`, and `GEMINI_API_KEY`. Keep these values private and never place them in frontend environment variables or commit them to source control.
 
-3. Start the frontend and backend:
+3. Ensure MongoDB is running and accessible through `MONGODB_URI`, then start the frontend and backend:
 
    ```bash
    npm run dev
@@ -25,9 +26,19 @@ A responsive, dark-first AI chat application built with React, Tailwind CSS, Exp
 
 4. Open the Vite URL shown in the terminal (normally `http://localhost:5173`).
 
-The frontend sends messages to `POST /api/ai/chat`; Vite proxies that path to the Express server on port 5000. The backend validates message size and conversation history, applies a per-IP rate limit, and sends the conversation to Gemini.
+For a local MongoDB instance without installing MongoDB on the host, start a persistent Docker container once:
+
+```bash
+docker run --detach --name day1-mongodb --publish 127.0.0.1:27017:27017 --volume day1-mongodb-data:/data/db mongo:8.0
+```
+
+The database files remain in the `day1-mongodb-data` volume. Start the existing container again with `docker start day1-mongodb`.
+
+The frontend sends messages to `POST /api/ai/chat`; Vite proxies API requests to the Express server on port 5000. Users create an account or sign in with an email and password. Passwords are hashed before storage, and a signed token protects account and chat endpoints. Each account's chat history is stored in MongoDB and is not shared with other accounts.
 
 ## API
+
+`POST /api/auth/register` and `POST /api/auth/login` return a signed token and user profile. Include the token as `Authorization: Bearer <token>` on authenticated requests. `GET /api/chats` loads the signed-in user's conversations; `PUT /api/chats/:id` saves a conversation.
 
 `POST /api/ai/chat`
 
@@ -49,5 +60,5 @@ Temporary Gemini 503 responses are retried twice with backoff; if Gemini remains
 - Theme toggle switches between dark and light appearance; dark is the default.
 - Press Enter to send, Shift+Enter for a line break.
 - The API accepts messages up to 4,000 characters and up to 20 prior turns.
-- Conversation history is saved in this browser's local storage (up to 100 chats); it is not synced across browsers or devices.
+- Conversation history is stored in MongoDB (up to 100 conversations per account) and is cached in the current browser. Sign in to the same account to access chats on another device.
 - In-memory rate limiting is intended for a single server instance. Use a shared store if deploying multiple API instances.

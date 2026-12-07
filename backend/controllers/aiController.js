@@ -79,6 +79,11 @@ export async function chat(req, res, next) {
     const response = await generateContentWithRetry({
       model: geminiModel,
       contents,
+      systemInstruction: {
+        parts: [{
+          text: "You are a helpful, thoughtful assistant. Answer clearly and directly. If a request is ambiguous or important details are missing, ask a short clarifying question before making assumptions. When a request has multiple valid approaches, briefly offer the useful choices. Format code and lists clearly.",
+        }],
+      },
     });
     const reply = response.text?.trim();
     if (!reply) {
