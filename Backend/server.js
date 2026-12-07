@@ -1,11 +1,11 @@
 import express from "express";
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import analyticsRoutes from "./routes/analyticsRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import collegeRoutes from "./routes/collegeRoutes.js";
 import dashboardRoutes from "./routes/dashboardRoutes.js";
 import studentRoutes from "./routes/studentRoutes.js";
-import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
 
 const app = express();
 
